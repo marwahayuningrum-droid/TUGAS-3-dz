@@ -1,0 +1,13 @@
+<?php
+require_once 'includes/bootstrap.php';
+require_role('peserta');
+$user=current_user();
+$stmt=$pdo->prepare("SELECT p.*,a.nama_acara,a.tanggal,a.lokasi FROM peserta p JOIN acara a ON a.id_acara=p.id_acara WHERE p.id_user=? ORDER BY p.tanggal_daftar DESC");
+$stmt->execute([$user['id_user']]);$rows=$stmt->fetchAll();$flash=get_flash();
+?>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pendaftaran Saya</title><link rel="stylesheet" href="assets/css/base.css"><link rel="stylesheet" href="assets/css/history.css"></head><body class="history-page">
+<div class="history-container"><header class="history-header"><a class="public-brand" href="index.php"><span class="brand-mark">PA</span><span>Portal Acara</span></a><nav><a href="index.php#daftar-acara">Cari acara</a><form action="logout.php" method="post"><input type="hidden" name="csrf_token" value="<?=e(csrf_token())?>"><button>Keluar</button></form></nav></header>
+<?php if($flash):?><div class="notice <?=e($flash['type'])?>"><?=e($flash['message'])?></div><?php endif;?>
+<section class="history-hero"><span class="eyebrow">AKUN PESERTA</span><h1>Pendaftaran saya.</h1><p>Halo, <?=e($user['nama'])?>. Ini daftar pendaftaran yang terhubung ke akunmu.</p></section>
+<section class="history-panel"><div class="section-title"><div><h2>Riwayat pendaftaran</h2><p><?=count($rows)?> data pendaftaran</p></div></div>
+<?php if($rows):?><div class="history-list"><?php foreach($rows as $row):?><article class="history-card"><div class="history-date"><strong><?=e(date('d',strtotime($row['tanggal'])))?></strong><span><?=e(date('M Y',strtotime($row['tanggal'])))?></span></div><div class="history-info"><h3><?=e($row['nama_acara'])?></h3><p>⌖ <?=e($row['lokasi'])?> <span>·</span> Terdaftar pada <?=e(date('d/m/Y',strtotime($row['tanggal_daftar'])))?></p></div><div class="history-actions"><span class="status-pill <?=e($row['status'])?>"><?=e(ucfirst($row['status']))?></span><?php if($row['status']==='terdaftar'):?><form action="status-proses.php" method="post" data-confirm="Batalkan pendaftaran acara ini?"><input type="hidden" name="csrf_token" value="<?=e(csrf_token())?>"><input type="hidden" name="id_peserta" value="<?=(int)$row['id_peserta']?>"><input type="hidden" name="status" value="batal"><button class="cancel-button">Batalkan</button></form><?php endif;?></div></article><?php endforeach;?></div><?php else:?><div class="empty-state"><b>Belum ada pendaftaran.</b><p>Pilih acara yang tersedia untuk mulai mendaftar.</p><a class="button button-green" href="index.php#daftar-acara">Lihat acara</a></div><?php endif;?></section></div><script src="assets/js/history.js"></script></body></html>

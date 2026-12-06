@@ -1,0 +1,1 @@
+const eventForm=document.getElementById('eventForm');if(eventForm){eventForm.addEventListener('submit',(event)=>{const quota=eventForm.querySelector('[name="kuota"]');if(quota&&Number(quota.value)<1){event.preventDefault();quota.setCustomValidity('Kuota minimal 1 peserta.');quota.reportValidity();}else if(quota){quota.setCustomValidity('');}});}
